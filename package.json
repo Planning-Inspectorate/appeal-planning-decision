@@ -202,7 +202,7 @@
 		"sinon": "^22.1.0",
 		"supertest": "^7.3.2",
 		"swagger-cli": "^4.0.4",
-		"testcontainers": "^12.2.1",
+		"testcontainers": "^12.2.2",
 		"typescript": "^6.0.3",
 		"webpack": "^5.112.2",
 		"webpack-cli": "^7.3.1",
