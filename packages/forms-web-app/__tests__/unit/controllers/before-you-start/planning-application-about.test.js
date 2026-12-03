@@ -123,7 +123,7 @@ describe('Planning Application About Controller', () => {
 					appealType: APPEAL_ID.PLANNING_SECTION_78
 				})
 			);
-			expect(res.redirect).toHaveBeenCalledWith('/before-you-start/granted-or-refused');
+			expect(res.redirect).toHaveBeenCalledWith('/before-you-start/application-date');
 		});
 
 		it('updates appeal and does not set appealType if CAS planning', async () => {
@@ -161,7 +161,7 @@ describe('Planning Application About Controller', () => {
 					appealType: APPEAL_ID.PLANNING_SECTION_78
 				})
 			);
-			expect(res.redirect).toHaveBeenCalledWith('/before-you-start/granted-or-refused');
+			expect(res.redirect).toHaveBeenCalledWith('/before-you-start/application-date');
 		});
 
 		it('renders error if createOrUpdateAppeal throws', async () => {
