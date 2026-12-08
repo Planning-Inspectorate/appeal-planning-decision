@@ -7,7 +7,7 @@ const { formatGridReference } = require('@pins/common/src/lib/format-grid-refere
 const {
 	formatUserDetails,
 	formatHealthAndSafety,
-	formatProcedure,
+	formatAppellantProcedurePreference,
 	formatSubmissionRelatedAppeals,
 	formatYesOrNo,
 	boolToYesNo,
@@ -355,7 +355,7 @@ const getStandardDetailsRows = (caseData, context) => {
 		},
 		{
 			keyText: 'Preferred procedure',
-			valueText: formatProcedure(caseData),
+			valueText: formatAppellantProcedurePreference(caseData),
 			condition: (caseData) => !isExpeditedAppealType && caseData.appellantProcedurePreference
 		},
 		{
@@ -700,7 +700,7 @@ const enforcementDetailsRows = (caseData, userType) => {
 		},
 		{
 			keyText: 'Preferred procedure',
-			valueText: formatProcedure(caseData),
+			valueText: formatAppellantProcedurePreference(caseData),
 			condition: (caseData) => isNotUndefinedOrNull(caseData.appellantProcedurePreference)
 		},
 		{
@@ -897,7 +897,7 @@ const getExpeditedDetailsRows = (caseData, context) => {
 		},
 		{
 			keyText: 'Preferred procedure',
-			valueText: formatProcedure(caseData),
+			valueText: formatAppellantProcedurePreference(caseData),
 			condition: (caseData) => caseData.appellantProcedurePreference
 		},
 		{

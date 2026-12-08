@@ -270,8 +270,15 @@ const caseTypeLookup = (value, lookupProp, featureFlags) => {
 const PROCEDURE_TYPES = Object.freeze({
 	hearing: { key: APPEAL_CASE_PROCEDURE.HEARING, name: 'Hearing' },
 	inquiry: { key: APPEAL_CASE_PROCEDURE.INQUIRY, name: 'Inquiry' },
-	written: { key: APPEAL_CASE_PROCEDURE.WRITTEN, name: 'Written' },
-	writtenPart1: { key: APPEAL_CASE_PROCEDURE.WRITTEN_PART_1, name: 'Written Part 1' }
+	written: { key: APPEAL_CASE_PROCEDURE.WRITTEN, name: 'Written representations' },
+	writtenPart1: {
+		key: APPEAL_CASE_PROCEDURE.WRITTEN_PART_1,
+		name: 'Written representations (part 1)'
+	},
+	writtenPart2: {
+		key: APPEAL_CASE_PROCEDURE.WRITTEN_PART_2,
+		name: 'Written representations (part 2)'
+	}
 });
 
 /**

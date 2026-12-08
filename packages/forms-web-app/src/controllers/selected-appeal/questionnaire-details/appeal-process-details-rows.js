@@ -1,5 +1,5 @@
 const {
-	formatProcedurePreference,
+	formatLPAProcedurePreference,
 	boolToYesNo,
 	formatConditions,
 	formatSubmissionRelatedAppeals
@@ -77,7 +77,7 @@ exports.appealProcessRows = (caseData) => {
 	const rows = [
 		{
 			keyText: 'Appeal procedure',
-			valueText: formatProcedurePreference(caseData),
+			valueText: formatLPAProcedurePreference(caseData),
 			condition: () => isNotUndefinedOrNull(caseData.lpaProcedurePreference)
 		},
 		{

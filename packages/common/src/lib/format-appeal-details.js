@@ -4,6 +4,7 @@ const {
 	APPEAL_DEVELOPMENT_TYPE,
 	APPEAL_APPEAL_UNDER_ACT_SECTION
 } = require('@planning-inspectorate/data-model');
+const { PROCEDURE_TYPES } = require('../database/data-static');
 const { formatDateForDisplay } = require('./format-date');
 
 // NOTE - consider requirement to escape string values from caseData
@@ -74,10 +75,17 @@ exports.formatHealthAndSafety = (caseData) => {
 /**
  * @param {import("../client/appeals-api-client").AppealCaseDetailed} caseData
  */
-exports.formatProcedure = (caseData) => {
+exports.formatAppellantProcedurePreference = (caseData) => {
+	const { appellantProcedurePreference, appellantProcedurePreferenceDetails } = caseData;
+
+	// NOTE - appellant cannot select WRITTEN_PART_1 or WRITTEN_PART_2
+	if (!appellantProcedurePreference || !(appellantProcedurePreference in PROCEDURE_TYPES)) {
+		return '';
+	}
+
 	const possibleProcedures = [
-		caseData.appellantProcedurePreference ?? '',
-		caseData.appellantProcedurePreferenceDetails ?? ''
+		PROCEDURE_TYPES[appellantProcedurePreference].name,
+		appellantProcedurePreferenceDetails ?? ''
 	];
 
 	const valueText = possibleProcedures.filter(Boolean).join('\n');

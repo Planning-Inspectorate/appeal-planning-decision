@@ -2,6 +2,7 @@ const {
 	APPEAL_CASE_PROCEDURE,
 	APPEAL_EIA_ENVIRONMENTAL_IMPACT_SCHEDULE
 } = require('@planning-inspectorate/data-model');
+const { PROCEDURE_TYPES } = require('../database/data-static');
 
 /**
  * @typedef {import("../client/appeals-api-client").AppealCaseDetailed} AppealCaseDetailed
@@ -117,17 +118,31 @@ exports.formatSiteAccessDetails = (caseData) => {
 /**
  * @param {AppealCaseDetailed} caseData
  */
-exports.formatProcedurePreference = (caseData) => {
-	if (caseData.lpaProcedurePreference === APPEAL_CASE_PROCEDURE.WRITTEN) {
-		return `Written representations`;
-	} else if (caseData.lpaProcedurePreference === APPEAL_CASE_PROCEDURE.HEARING) {
-		return `Hearing\n${caseData.lpaProcedurePreferenceDetails ?? ''}`;
-	} else if (caseData.lpaProcedurePreference === APPEAL_CASE_PROCEDURE.INQUIRY) {
-		return `Inquiry\n${caseData.lpaProcedurePreferenceDetails ?? ''}\nExpected duration: ${
-			caseData.lpaProcedurePreferenceDuration ?? ''
-		} days`;
-	} else {
+exports.formatLPAProcedurePreference = (caseData) => {
+	const { lpaProcedurePreference, lpaProcedurePreferenceDetails, lpaProcedurePreferenceDuration } =
+		caseData;
+
+	if (!lpaProcedurePreference || !(lpaProcedurePreference in PROCEDURE_TYPES)) {
 		return '';
+	}
+
+	const procedureValueText = PROCEDURE_TYPES[lpaProcedurePreference].name;
+
+	// LPA cannot select WRITTEN_PART_1 or WRITTEN_PART_2
+	if (lpaProcedurePreference === APPEAL_CASE_PROCEDURE.WRITTEN) {
+		return procedureValueText;
+	} else {
+		const valueText = [procedureValueText, lpaProcedurePreferenceDetails ?? '']
+			.filter(Boolean)
+			.join('\n');
+
+		if (
+			lpaProcedurePreference === APPEAL_CASE_PROCEDURE.INQUIRY &&
+			lpaProcedurePreferenceDuration
+		) {
+			return `${valueText}\nExpected duration: ${lpaProcedurePreferenceDuration} days`;
+		}
+		return valueText;
 	}
 };
 

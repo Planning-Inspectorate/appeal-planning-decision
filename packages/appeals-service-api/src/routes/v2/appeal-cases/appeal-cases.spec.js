@@ -1201,7 +1201,7 @@ module.exports = ({ getSqlClient, setCurrentSub, setCurrentLpa, mockNotifyClient
 				expect(appealCase?.AppealCaseLpaNotificationMethod.length).toBe(2); // the number of notification methods in example json
 				expect(appealCase?.NeighbouringAddresses.length).toBe(4); // the number of neighbouring addresses in example json
 				expect(appealCase?.CaseType?.processCode).toBe('HAS');
-				expect(appealCase?.ProcedureType?.name).toBe('Written');
+				expect(appealCase?.ProcedureType?.name).toBe('Written representations');
 
 				const appealRelations = await sqlClient.appealCaseRelationship.findMany({
 					where: {
@@ -1268,7 +1268,7 @@ module.exports = ({ getSqlClient, setCurrentSub, setCurrentLpa, mockNotifyClient
 				expect(appealCase?.AppealCaseLpaNotificationMethod.length).toBe(2); // the number of notification methods in example json
 				expect(appealCase?.NeighbouringAddresses.length).toBe(4); // the number of neighbouring addresses in example json
 				expect(appealCase?.CaseType?.processCode).toBe('S78');
-				expect(appealCase?.ProcedureType?.name).toBe('Written');
+				expect(appealCase?.ProcedureType?.name).toBe('Written representations');
 
 				const appealRelations = await sqlClient.appealCaseRelationship.findMany({
 					where: {
@@ -1315,7 +1315,7 @@ module.exports = ({ getSqlClient, setCurrentSub, setCurrentLpa, mockNotifyClient
 				expect(appealCase?.AppealCaseLpaNotificationMethod.length).toBe(2); // the number of notification methods in example json
 				expect(appealCase?.NeighbouringAddresses.length).toBe(4); // the number of neighbouring addresses in example json
 				expect(appealCase?.CaseType?.processCode).toBe('ADVERTS');
-				expect(appealCase?.ProcedureType?.name).toBe('Written');
+				expect(appealCase?.ProcedureType?.name).toBe('Written representations');
 
 				const appealRelations = await sqlClient.appealCaseRelationship.findMany({
 					where: {
@@ -1362,7 +1362,7 @@ module.exports = ({ getSqlClient, setCurrentSub, setCurrentLpa, mockNotifyClient
 				expect(appealCase?.AppealCaseLpaNotificationMethod.length).toBe(2); // the number of notification methods in example json
 				expect(appealCase?.NeighbouringAddresses.length).toBe(4); // the number of neighbouring addresses in example json
 				expect(appealCase?.CaseType?.processCode).toBe('ENFORCEMENT');
-				expect(appealCase?.ProcedureType?.name).toBe('Written');
+				expect(appealCase?.ProcedureType?.name).toBe('Written representations');
 
 				const appealRelations = await sqlClient.appealCaseRelationship.findMany({
 					where: {
@@ -1409,7 +1409,7 @@ module.exports = ({ getSqlClient, setCurrentSub, setCurrentLpa, mockNotifyClient
 				expect(appealCase?.AppealCaseLpaNotificationMethod.length).toBe(2); // the number of notification methods in example json
 				expect(appealCase?.NeighbouringAddresses.length).toBe(4); // the number of neighbouring addresses in example json
 				expect(appealCase?.CaseType?.processCode).toBe('ENFORCEMENT_LISTED');
-				expect(appealCase?.ProcedureType?.name).toBe('Written');
+				expect(appealCase?.ProcedureType?.name).toBe('Written representations');
 
 				const appealRelations = await sqlClient.appealCaseRelationship.findMany({
 					where: {
@@ -1525,7 +1525,7 @@ module.exports = ({ getSqlClient, setCurrentSub, setCurrentLpa, mockNotifyClient
 				expect(appealCase?.AppealCaseLpaNotificationMethod.length).toBe(2); // the number of notification methods in example json
 				expect(appealCase?.NeighbouringAddresses.length).toBe(4); // the number of neighbouring addresses in example json
 				expect(appealCase?.CaseType?.processCode).toBe('S20');
-				expect(appealCase?.ProcedureType?.name).toBe('Written');
+				expect(appealCase?.ProcedureType?.name).toBe('Written representations');
 				expect(appealCase?.preserveGrantLoan).toBe(true);
 				expect(appealCase?.consultHistoricEngland).toBe(true);
 

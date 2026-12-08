@@ -1,6 +1,7 @@
 const {
 	formatSiteAccessDetails,
-	formatSiteSafetyRisks
+	formatSiteSafetyRisks,
+	formatLPAProcedurePreference
 } = require('./format-questionnaire-details');
 
 describe('format-questionnaire-details', () => {
@@ -43,6 +44,78 @@ describe('format-questionnaire-details', () => {
 			const resultAllIndexesEmpty = formatSiteSafetyRisks({ siteSafetyDetails: ['', ''] });
 			expect(resultIndex1Empty).toEqual('No');
 			expect(resultAllIndexesEmpty).toEqual('No');
+		});
+	});
+
+	describe('formatLPAProcedurePreference', () => {
+		// NOTE - lpa cannot select WRITTEN_PART_1 or WRITTEN_PART_2
+		it("returns formatted string for lpa preference for 'written' procedure", () => {
+			const result = formatLPAProcedurePreference({
+				lpaProcedurePreference: 'written'
+			});
+			expect(result).toEqual('Written representations');
+		});
+
+		it("returns formatted string for lpa preference for 'hearing' procedure - no details", () => {
+			const result = formatLPAProcedurePreference({
+				lpaProcedurePreference: 'hearing',
+				lpaProcedurePreferenceDetails: undefined
+			});
+			expect(result).toEqual('Hearing');
+		});
+
+		it("returns formatted string for lpa preference for 'hearing' procedure - with details", () => {
+			const result = formatLPAProcedurePreference({
+				lpaProcedurePreference: 'hearing',
+				lpaProcedurePreferenceDetails: 'Test reasons'
+			});
+			expect(result).toEqual('Hearing\nTest reasons');
+		});
+
+		it("returns formatted string for lpa preference for 'inquiry' procedure - no details, no duration", () => {
+			const result = formatLPAProcedurePreference({
+				lpaProcedurePreference: 'inquiry',
+				lpaProcedurePreferenceDetails: undefined
+			});
+			expect(result).toEqual('Inquiry');
+		});
+
+		it("returns formatted string for lpa preference for 'inquiry' procedure - no details, with duration", () => {
+			const result = formatLPAProcedurePreference({
+				lpaProcedurePreference: 'inquiry',
+				lpaProcedurePreferenceDetails: undefined,
+				lpaProcedurePreferenceDuration: 2
+			});
+			expect(result).toEqual('Inquiry\nExpected duration: 2 days');
+		});
+
+		it("returns formatted string for lpa preference for 'inquiry' procedure - with details, no duration", () => {
+			const result = formatLPAProcedurePreference({
+				lpaProcedurePreference: 'inquiry',
+				lpaProcedurePreferenceDetails: 'Test reasons'
+			});
+			expect(result).toEqual('Inquiry\nTest reasons');
+		});
+
+		it("returns formatted string for lpa preference for 'inquiry' procedure - with details and duration", () => {
+			const result = formatLPAProcedurePreference({
+				lpaProcedurePreference: 'inquiry',
+				lpaProcedurePreferenceDetails: 'Test reasons',
+				lpaProcedurePreferenceDuration: 2
+			});
+			expect(result).toEqual('Inquiry\nTest reasons\nExpected duration: 2 days');
+		});
+
+		it('returns an empty string if no lpa procedure preference procedure', () => {
+			const result = formatLPAProcedurePreference({});
+			expect(result).toEqual('');
+		});
+
+		it('returns an empty string for an invalid lpa procedure preference procedure', () => {
+			const result = formatLPAProcedurePreference({
+				lpaProcedurePreference: 'invalid'
+			});
+			expect(result).toEqual('');
 		});
 	});
 });
