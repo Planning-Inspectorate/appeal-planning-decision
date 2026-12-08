@@ -20,9 +20,57 @@
 		<form method="post">
 		<input type="hidden" name="_csrf" value="{{_csrf}}">
       <div class="govuk-form-group">
-        {{ govukSummaryList({
-					rows: summaryListData.sections[0].list.rows
-				  }) }}
+		<dl class="govuk-summary-list">
+			{% for row in summaryListData.sections[0].list.rows %}
+				{% set rawHtml = row.value.html | default('') %}
+				{% set plainText = rawHtml | trim %}
+				{% set needsTruncation = plainText | length > 300 %}
+				{% set truncatedText = plainText | truncate(300, true, '...') %}
+				<div class="govuk-summary-list__row">
+					<dt class="govuk-summary-list__key">
+						{{ row.key.text or row.key }}
+					</dt>
+					<dd class="govuk-summary-list__value">
+					{% if row.value.html %}
+						{% if needsTruncation %}
+							<span id="truncated-text-{{ loop.index }}" class="truncated-text">
+								<span class="data-truncated-text">
+									{{ truncatedText | safe }}
+								</span>
+								<span class="data-full-text">
+									{{ rawHtml | safe }}
+								</span>
+								<span class="data-visible-text">
+									{{ rawHtml | safe }}
+								</span>
+							</span>
+							<a href="#" id="toggle-button-{{ loop.index }}" class="toggle-button expand-collapse-button">Read more</a>
+						{% else %}
+							{{ rawHtml | safe }}
+						{% endif %}
+					{% elif row.value.text %}
+						{{ row.value.text }}
+					{% else %}
+						{{ row.value }}
+					{% endif %}
+					</dd>
+						{% if row.actions.items.length > 0 %}
+						<dd class="govuk-summary-list__actions">
+							{% for action in row.actions.items %}
+								{% if action.href %}
+									<a class="govuk-link" href="{{ action.href }}">
+										{{ action.text | default('Change') }}
+										{% if action.visuallyHiddenText %}
+											<span class="govuk-visually-hidden">{{ action.visuallyHiddenText }}</span>
+										{% endif %}
+									</a>{% if not loop.last %}<br>{% endif %}
+								{% endif %}
+							{% endfor %}
+						</dd>
+					{% endif %}
+				</div>
+			{% endfor %}
+		</dl>
       </div>
 			<div class="govuk-button-group">
         {{ govukButton({text: buttonText, type: "submit"}) }}
@@ -30,5 +78,5 @@
     </form>
 		</div>
 	</div>
-
+	<script src="/public/javascripts/commentActions.bundle.js" defer></script>
 {% endblock content %}
