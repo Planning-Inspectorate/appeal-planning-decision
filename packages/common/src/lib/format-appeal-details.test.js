@@ -1,5 +1,6 @@
 const {
 	formatHealthAndSafety,
+	formatAppellantProcedurePreference,
 	formatAccessDetails,
 	formatDevelopmentType,
 	formatSubmissionRelatedAppeals,
@@ -51,6 +52,60 @@ describe('format-appeal-details', () => {
 			const resultAllIndexesEmpty = formatAccessDetails({ siteAccessDetails: ['', ''] });
 			expect(resultIndex0Empty).toEqual('No');
 			expect(resultAllIndexesEmpty).toEqual('No');
+		});
+	});
+
+	describe('formatAppellantProcedurePreference', () => {
+		// NOTE - appellant cannot select WRITTEN_PART_1 or WRITTEN_PART_2
+		it("returns formatted string for appellant preference for 'written' procedure", () => {
+			const result = formatAppellantProcedurePreference({
+				appellantProcedurePreference: 'written'
+			});
+			expect(result).toEqual('Written representations');
+		});
+
+		it("returns formatted string for appellant preference for 'hearing' procedure - no details", () => {
+			const result = formatAppellantProcedurePreference({
+				appellantProcedurePreference: 'hearing',
+				appellantProcedurePreferenceDetails: undefined
+			});
+			expect(result).toEqual('Hearing');
+		});
+
+		it("returns formatted string for appellant preference for 'hearing' procedure - with details", () => {
+			const result = formatAppellantProcedurePreference({
+				appellantProcedurePreference: 'hearing',
+				appellantProcedurePreferenceDetails: 'Test reasons'
+			});
+			expect(result).toEqual('Hearing\nTest reasons');
+		});
+
+		it("returns formatted string for appellant preference for 'inquiry' procedure - no details", () => {
+			const result = formatAppellantProcedurePreference({
+				appellantProcedurePreference: 'inquiry',
+				appellantProcedurePreferenceDetails: undefined
+			});
+			expect(result).toEqual('Inquiry');
+		});
+
+		it("returns formatted string for appellant preference for 'inquiry' procedure - with details", () => {
+			const result = formatAppellantProcedurePreference({
+				appellantProcedurePreference: 'inquiry',
+				appellantProcedurePreferenceDetails: 'Test reasons'
+			});
+			expect(result).toEqual('Inquiry\nTest reasons');
+		});
+
+		it('returns an empty string if no appellant procedure preference procedure', () => {
+			const result = formatAppellantProcedurePreference({});
+			expect(result).toEqual('');
+		});
+
+		it('returns an empty string for an invalid appellant procedure preference procedure', () => {
+			const result = formatAppellantProcedurePreference({
+				appellantProcedurePreference: 'invalid'
+			});
+			expect(result).toEqual('');
 		});
 	});
 

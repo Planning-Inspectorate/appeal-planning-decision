@@ -545,7 +545,7 @@ model LPAQuestionnaireValidationOutcome {
 }
 
 /// Lookup table for possible case procedure types.
-/// { key: 'written', name: 'Written' }
+/// { key: 'written', name: 'Written representations' }
 model ProcedureType {
   key         String       @id @unique
   name        String       @unique

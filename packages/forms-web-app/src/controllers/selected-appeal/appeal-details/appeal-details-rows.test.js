@@ -1,7 +1,8 @@
 const {
 	APPEAL_APPLICATION_MADE_UNDER_ACT_SECTION,
 	APPEAL_DEVELOPMENT_TYPE,
-	APPEAL_DOCUMENT_TYPE
+	APPEAL_DOCUMENT_TYPE,
+	APPEAL_CASE_PROCEDURE
 } = require('@planning-inspectorate/data-model');
 const { detailsRows } = require('./appeal-details-rows');
 const { APPEAL_USER_ROLES, LPA_USER_ROLE } = require('@pins/common/src/constants');
@@ -967,7 +968,7 @@ describe('appeal-details-rows', () => {
 
 		it('should display the appellant preferred procedure if set', () => {
 			const testCase = structuredClone(caseWithAppellant);
-			testCase.appellantProcedurePreference = 'Inquiry';
+			testCase.appellantProcedurePreference = APPEAL_CASE_PROCEDURE.INQUIRY;
 			testCase.appellantProcedurePreferenceDetails = 'For reasons';
 
 			const rows = detailsRows(testCase, APPEAL_USER_ROLES.APPELLANT);
@@ -1556,7 +1557,7 @@ describe('appeal-details-rows - enforcement and enforcement listed', () => {
 
 		it('should display the appellant preferred procedure if set', () => {
 			const testCase = structuredClone(caseWithAppellant);
-			testCase.appellantProcedurePreference = 'Inquiry';
+			testCase.appellantProcedurePreference = APPEAL_CASE_PROCEDURE.INQUIRY;
 			testCase.appellantProcedurePreferenceDetails = 'For reasons';
 
 			const rows = detailsRows(testCase, APPEAL_USER_ROLES.APPELLANT);
