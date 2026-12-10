@@ -10,7 +10,7 @@
     <script {% if cspNonce %}nonce={{ cspNonce }}{% endif %}>
       window.wfeconfig.googleTagManager = true;
     </script>
-    {% if googleTagManagerId %}
+    {% if googleTagManagerId and cookies.cookie_policy.usage %}
       <script {% if cspNonce %}nonce={{ cspNonce }}{% endif %}>
         window.wfeconfig.googleTagManagerId = '{{ googleTagManagerId | safe }}';
         // default deined for tag manager
@@ -33,7 +33,7 @@
 
     {% if googleAnalyticsId and cookies.cookie_policy.usage %}
       <!-- Global site tag (gtag.js) - Google Analytics -->
-      {# <script data-cy="Google Analytics" async src="https://www.googletagmanager.com/gtag/js?id={{ googleAnalyticsId | safe }}"></script> #}
+      <script data-cy="Google Analytics" async src="https://www.googletagmanager.com/gtag/js?id={{ googleAnalyticsId | safe }}"></script>
       <script {% if cspNonce %}nonce={{ cspNonce }}{% endif %}>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
