@@ -1,6 +1,8 @@
 const { InterestedPartySubmissionRepository } = require('./repo');
 const repo = new InterestedPartySubmissionRepository();
 const logger = require('#lib/logger');
+const ApiError = require('#errors/apiError');
+const { GROUP_C_PROCESS_CODES } = require('@pins/common/src/database/data-static');
 
 /**
  * @typedef {import('@pins/database/src/client/client').InterestedPartySubmission} InterestedPartySubmission
@@ -42,6 +44,14 @@ const logger = require('#lib/logger');
  * @returns {Promise<InterestedPartySubmission>}
  */
 async function createInterestedPartySubmission(interestedParty) {
+	const appealCase = await repo.getAppealCaseTypeByCaseReference(interestedParty.caseReference);
+	if (appealCase && GROUP_C_PROCESS_CODES.includes(appealCase.appealTypeCode)) {
+		throw ApiError.withMessage(
+			403,
+			'Interested party comments are not allowed for this appeal type'
+		);
+	}
+
 	const mappedDocUploadData = interestedParty.uploadedFiles?.map((file) => ({
 		name: file.name,
 		fileName: file.fileName,

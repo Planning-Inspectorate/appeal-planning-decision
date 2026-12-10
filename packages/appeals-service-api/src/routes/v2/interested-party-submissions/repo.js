@@ -16,6 +16,19 @@ class InterestedPartySubmissionRepository {
 	}
 
 	/**
+	 * Find the appeal type code for a case reference
+	 *
+	 * @param {string} caseReference
+	 * @returns {Promise<{ appealTypeCode: string | null } | null>}
+	 */
+	async getAppealCaseTypeByCaseReference(caseReference) {
+		return this.dbClient.appealCase.findUnique({
+			where: { caseReference },
+			select: { appealTypeCode: true }
+		});
+	}
+
+	/**
 	 * Create interested party submission for a given case
 	 *
 	 * @param {IPSubmissionData} ipSubmissionData

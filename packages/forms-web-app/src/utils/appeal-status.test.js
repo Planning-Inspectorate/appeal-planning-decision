@@ -79,4 +79,22 @@ describe('getAppealStatus', () => {
 		const result = getAppealStatus(appeal);
 		expect(result).toBe('closed');
 	});
+
+	it('should return "closed" for Group C appeals even when interestedPartyRepsDueDate is in the future', () => {
+		const futureDate = new Date();
+		futureDate.setDate(futureDate.getDate() + 10);
+		const appeal = {
+			appealTypeCode: 'TPO',
+			interestedPartyRepsDueDate: futureDate.toISOString()
+		};
+		expect(getAppealStatus(appeal)).toBe('closed');
+	});
+
+	it('should return "decided" for Group C appeals when caseDecisionOutcomeDate is present', () => {
+		const appeal = {
+			appealTypeCode: 'TPO',
+			caseDecisionOutcomeDate: '2026-08-01T10:00:00.000Z'
+		};
+		expect(getAppealStatus(appeal)).toBe('decided');
+	});
 });

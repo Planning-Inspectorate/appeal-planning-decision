@@ -29,4 +29,10 @@ describe('formatCommentDeadlineText', () => {
 	it('should return an empty string if status is undefined', () => {
 		expect(formatCommentDeadlineText(appeal, undefined)).toBe('');
 	});
+
+	it('should return an empty string for Group C appeals even if interestedPartyRepsDueDate is set', () => {
+		const groupCAppeal = { ...appeal, appealTypeCode: 'TPO' };
+		expect(formatCommentDeadlineText(groupCAppeal, 'closed')).toBe('');
+		expect(formatCommentDeadlineText(groupCAppeal, 'open')).toBe('');
+	});
 });

@@ -202,17 +202,19 @@ const mapCommonDataModelToAppealCase = (
 		? { connect: { key: lpaQuestionnaireValidationOutcome } }
 		: undefined,
 	CaseType: { connect: { processCode: caseProcessCode } },
-	ProcedureType: {
-		connectOrCreate: {
-			where: {
-				key: caseProcedure
-			},
-			create: {
-				key: caseProcedure,
-				name: caseProcedure
+	ProcedureType: caseProcedure
+		? {
+				connectOrCreate: {
+					where: {
+						key: caseProcedure
+					},
+					create: {
+						key: caseProcedure,
+						name: caseProcedure
+					}
+				}
 			}
-		}
-	},
+		: undefined,
 	siteAddressPostcode: siteAddressPostcode,
 	siteAddressPostcodeSanitized: sanitizePostcode(siteAddressPostcode),
 	LPACode: lpaCode || 'UNASSIGNED',

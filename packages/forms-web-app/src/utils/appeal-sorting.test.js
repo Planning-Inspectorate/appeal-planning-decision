@@ -5,6 +5,7 @@ const {
 	sortByCaseReference,
 	sortByCaseDecisionDate
 } = require('./appeal-sorting');
+const { CASE_TYPES } = require('@pins/common/src/database/data-static');
 
 describe('Appeal Sorting Functions', () => {
 	const currentDate = new Date();
@@ -38,6 +39,16 @@ describe('Appeal Sorting Functions', () => {
 			const result = getOpenAppeals([{ interestedPartyRepsDueDate: pastDate.toISOString() }]);
 			expect(result).toEqual([]);
 		});
+
+		it('should exclude Group C appeals even if interestedPartyRepsDueDate is in the future', () => {
+			const result = getOpenAppeals([
+				{
+					appealTypeCode: CASE_TYPES.TPO.processCode,
+					interestedPartyRepsDueDate: futureDate.toISOString()
+				}
+			]);
+			expect(result).toEqual([]);
+		});
 	});
 
 	describe('getClosedAppeals', () => {
@@ -49,6 +60,15 @@ describe('Appeal Sorting Functions', () => {
 		it('should return an empty array if all appeals have interestedPartyRepsDueDate in the future', () => {
 			const result = getClosedAppeals([appeals[0]]);
 			expect(result).toEqual([]);
+		});
+
+		it('should include Group C appeals even if interestedPartyRepsDueDate is in the future', () => {
+			const groupCAppeal = {
+				appealTypeCode: CASE_TYPES.ENV.processCode,
+				interestedPartyRepsDueDate: futureDate.toISOString()
+			};
+			const result = getClosedAppeals([groupCAppeal]);
+			expect(result).toEqual([groupCAppeal]);
 		});
 	});
 

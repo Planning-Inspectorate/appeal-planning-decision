@@ -14,6 +14,7 @@
  * @property {string} [hasDocumentsToSupportComment]
  * @property {Object[]} [uploadedFiles]
  * @property {boolean} [submitted]
+ * @property {boolean} [canComment]
  */
 
 /**
@@ -21,12 +22,14 @@
  * @param {import('express').Request} req
  * @param {string} caseReference
  * @param {string} searchPostcode
+ * @param {{ canComment?: boolean }} [options]
  */
-const createInterestedPartySession = (req, caseReference, searchPostcode) => {
+const createInterestedPartySession = (req, caseReference, searchPostcode, options = {}) => {
 	/** @type {InterestedParty} */
 	req.session.interestedParty = {
 		caseReference,
-		searchPostcode
+		searchPostcode,
+		canComment: options.canComment ?? true
 	};
 };
 
