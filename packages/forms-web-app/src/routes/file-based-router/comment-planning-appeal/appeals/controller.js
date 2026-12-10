@@ -6,6 +6,7 @@ const {
 } = require('#utils/appeal-sorting');
 const { formatAddress } = require('@pins/common/src/lib/format-address');
 const { SERVICE_USER_TYPE } = require('@planning-inspectorate/data-model');
+const { GROUP_C_PROCESS_CODES } = require('@pins/common/src/database/data-static');
 
 /** @type {import('express').RequestHandler} */
 const appeals = async (req, res) => {
@@ -37,6 +38,7 @@ const appeals = async (req, res) => {
 			appeal.appellantLastName = appellant.lastName;
 		}
 		appeal.formattedAddress = formatAddress(appeal);
+		appeal.isGroupC = GROUP_C_PROCESS_CODES.includes(appeal.appealTypeCode);
 		return appeal;
 	});
 

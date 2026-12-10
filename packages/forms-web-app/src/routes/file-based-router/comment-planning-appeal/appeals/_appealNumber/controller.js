@@ -14,6 +14,7 @@ const {
 	isChildLinkedAppeal,
 	isEnforcementChildLinkedAppeal
 } = require('@pins/common/src/lib/linked-appeals');
+const { GROUP_C_PROCESS_CODES } = require('@pins/common/src/database/data-static');
 
 const decisionDocumentTypes = [
 	APPEAL_DOCUMENT_TYPE.APPELLANT_COSTS_DECISION_LETTER,
@@ -26,12 +27,15 @@ const selectedAppeal = async (req, res) => {
 	/** @type {import('appeals-service-api').Api.AppealCaseDetailed} */
 	const appeal = req.appealCase;
 
-	createInterestedPartySession(req, appeal.caseReference, appeal.siteAddressPostcode);
+	const status = getAppealStatus(appeal);
+	const isGroupC = GROUP_C_PROCESS_CODES.includes(appeal.appealTypeCode);
+
+	createInterestedPartySession(req, appeal.caseReference, appeal.siteAddressPostcode, {
+		canComment: !isGroupC && status === 'open'
+	});
 
 	const lpa = await getDepartmentFromCode(appeal.LPACode);
 	const headlineData = formatHeadlineData({ caseData: appeal, lpaName: lpa?.name });
-
-	const status = getAppealStatus(appeal);
 
 	const headlineText = formatCommentHeadlineText(appeal.caseReference, status);
 
@@ -60,6 +64,7 @@ const selectedAppeal = async (req, res) => {
 		appeal: {
 			...appeal,
 			status,
+			isGroupC,
 			headlineText,
 			deadlineText,
 			decidedData,
