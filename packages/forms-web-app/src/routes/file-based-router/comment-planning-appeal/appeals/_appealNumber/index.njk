@@ -25,7 +25,7 @@
 		<h1 class="govuk-heading-l">
 			{{appeal.headlineText}}
 			<br>
-			{{ statusTagColor(appeal.caseStatus, appeal.caseProcedure) }}
+			{{ statusTagColor(appeal.caseStatus, appeal.caseProcedure, appeal.isGroupC) }}
 		</h1>
 
 	  {% if appeal.status === 'decided' %}

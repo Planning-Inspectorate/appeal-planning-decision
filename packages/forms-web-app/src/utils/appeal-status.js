@@ -1,4 +1,5 @@
 const { isEnforcementChildLinkedAppeal } = require('@pins/common/src/lib/linked-appeals');
+const { GROUP_C_PROCESS_CODES } = require('@pins/common/src/database/data-static');
 
 /**
  * @typedef {import("./appeals-view").AppealViewModel} AppealViewModel
@@ -11,7 +12,8 @@ exports.getAppealStatus = (appeal) => {
 	} else if (
 		appeal.interestedPartyRepsDueDate &&
 		new Date(appeal.interestedPartyRepsDueDate) > new Date() &&
-		!isEnforcementChildLinkedAppeal(appeal)
+		!isEnforcementChildLinkedAppeal(appeal) &&
+		!GROUP_C_PROCESS_CODES.includes(appeal.appealTypeCode)
 	) {
 		return 'open';
 	}

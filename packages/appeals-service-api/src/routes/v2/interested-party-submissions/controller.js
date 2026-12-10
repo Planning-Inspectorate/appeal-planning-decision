@@ -24,6 +24,9 @@ exports.post = async (req, res) => {
 		res.status(200).send(submission);
 	} catch (err) {
 		logger.error(err);
+		if (err instanceof ApiError) {
+			throw err;
+		}
 		throw ApiError.unableToSubmitIpComment();
 	}
 };

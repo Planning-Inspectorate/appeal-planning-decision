@@ -19,7 +19,7 @@ const {
  * @typedef {import('@pins/database/src/client/client').Prisma.CaseValidationOutcomeCreateInput} CaseValidationOutcomeCreateInput
  * @typedef {import('@pins/database/src/client/client').Prisma.LPAQuestionnaireValidationOutcomeCreateInput} LPAQuestionnaireValidationOutcomeCreateInput
  * @typedef {CaseTypeCreateInput & {
- * 	processCode: "HAS" | "S78" | "S20" | "ADVERTS" | "CAS_ADVERTS" | "CAS_PLANNING" | "ENFORCEMENT" | "ENFORCEMENT_LISTED" | "LDC",
+ * 	processCode: "HAS" | "S78" | "S20" | "ADVERTS" | "CAS_ADVERTS" | "CAS_PLANNING" | "ENFORCEMENT" | "ENFORCEMENT_LISTED" | "LDC" | "G" | "L" | "Q" | "TPO" | "TRN" | "HH" | "HR" | "ENV",
  *  friendlyUrl: string,
  *  expedited: boolean,
  *  usesEnforcementContact: boolean,
@@ -146,9 +146,9 @@ const CASE_TYPES = Object.freeze({
 	G: {
 		id: 1004,
 		key: APPEAL_CASE_TYPE.G,
-		type: 'Planning obligation',
+		type: 'Discontinuance notice',
 		processCode: 'G',
-		friendlyUrl: 'planning-obligation',
+		friendlyUrl: 'discontinuance-notice',
 		expedited: false,
 		usesEnforcementContact: false,
 		hasAppellantStatementJourney: false
@@ -156,9 +156,9 @@ const CASE_TYPES = Object.freeze({
 	L: {
 		id: 1013,
 		key: APPEAL_CASE_TYPE.L,
-		type: 'Lawful development certificate (Group C)',
+		type: 'Community infrastructure levy',
 		processCode: 'L',
-		friendlyUrl: 'ldc-group-c',
+		friendlyUrl: 'community-infrastructure-levy',
 		expedited: false,
 		usesEnforcementContact: false,
 		hasAppellantStatementJourney: false
@@ -166,9 +166,9 @@ const CASE_TYPES = Object.freeze({
 	Q: {
 		id: 1014,
 		key: APPEAL_CASE_TYPE.Q,
-		type: 'Hedgerow replacement',
+		type: 'Section 106 agreement',
 		processCode: 'Q',
-		friendlyUrl: 'hedgerow-replacement',
+		friendlyUrl: 'section-106-agreement',
 		expedited: false,
 		usesEnforcementContact: false,
 		hasAppellantStatementJourney: false
@@ -186,9 +186,9 @@ const CASE_TYPES = Object.freeze({
 	TRN: {
 		id: 1016,
 		key: APPEAL_CASE_TYPE.TRN,
-		type: 'Tree replacement',
+		type: 'Tree replacement notice',
 		processCode: 'TRN',
-		friendlyUrl: 'tree-replacement',
+		friendlyUrl: 'tree-replacement-notice',
 		expedited: false,
 		usesEnforcementContact: false,
 		hasAppellantStatementJourney: false
@@ -196,9 +196,9 @@ const CASE_TYPES = Object.freeze({
 	HH: {
 		id: 1017,
 		key: APPEAL_CASE_TYPE.HH,
-		type: 'High hedges',
+		type: 'High hedges appeal',
 		processCode: 'HH',
-		friendlyUrl: 'high-hedges',
+		friendlyUrl: 'high-hedges-appeal',
 		expedited: false,
 		usesEnforcementContact: false,
 		hasAppellantStatementJourney: false
@@ -206,9 +206,9 @@ const CASE_TYPES = Object.freeze({
 	HR: {
 		id: 1018,
 		key: APPEAL_CASE_TYPE.HR,
-		type: 'Highways Act',
+		type: 'Hedgerows appeal',
 		processCode: 'HR',
-		friendlyUrl: 'highways-act',
+		friendlyUrl: 'hedgerows-appeal',
 		expedited: false,
 		usesEnforcementContact: false,
 		hasAppellantStatementJourney: false
@@ -216,9 +216,9 @@ const CASE_TYPES = Object.freeze({
 	ENV: {
 		id: 1019,
 		key: APPEAL_CASE_TYPE.ENV,
-		type: 'Environmental',
+		type: 'Environmental appeal',
 		processCode: 'ENV',
-		friendlyUrl: 'environmental',
+		friendlyUrl: 'environmental-appeal',
 		expedited: false,
 		usesEnforcementContact: false,
 		hasAppellantStatementJourney: false
@@ -298,6 +298,10 @@ const CASE_STATUSES = Object.freeze({
 	AWAITING_EVENT: { key: APPEAL_CASE_STATUS.AWAITING_EVENT, name: 'Awaiting event' },
 	AWAITING_TRANSFER: { key: APPEAL_CASE_STATUS.AWAITING_TRANSFER, name: 'Awaiting transfer' },
 	CLOSED: { key: APPEAL_CASE_STATUS.CLOSED, name: 'Closed' },
+	CLOSED_OPENED_IN_ERROR: {
+		key: APPEAL_CASE_STATUS.CLOSED_OPENED_IN_ERROR,
+		name: 'Closed - opened in error'
+	},
 	COMPLETE: { key: APPEAL_CASE_STATUS.COMPLETE, name: 'Complete' },
 	EVENT: { key: APPEAL_CASE_STATUS.EVENT, name: 'Event' },
 	EVIDENCE: { key: APPEAL_CASE_STATUS.EVIDENCE, name: 'Evidence' },
@@ -305,6 +309,7 @@ const CASE_STATUSES = Object.freeze({
 	INVALID: { key: APPEAL_CASE_STATUS.INVALID, name: 'Invalid' },
 	ISSUE_DETERMINATION: { key: APPEAL_CASE_STATUS.ISSUE_DETERMINATION, name: 'Issue Determination' },
 	LPA_QUESTIONNAIRE: { key: APPEAL_CASE_STATUS.LPA_QUESTIONNAIRE, name: 'LPA Questionnaire' },
+	NOTICE_WITHDRAWN: { key: APPEAL_CASE_STATUS.NOTICE_WITHDRAWN, name: 'Notice withdrawn' },
 	READY_TO_START: { key: APPEAL_CASE_STATUS.READY_TO_START, name: 'Ready to start' },
 	STATEMENTS: { key: APPEAL_CASE_STATUS.STATEMENTS, name: 'Statements' },
 	TRANSFERRED: { key: APPEAL_CASE_STATUS.TRANSFERRED, name: 'Transferred' },
@@ -321,6 +326,7 @@ const CASE_OUTCOMES = Object.freeze({
 	SPLIT_DECISION: { key: APPEAL_CASE_DECISION_OUTCOME.SPLIT_DECISION, name: 'Split decision' },
 	DISMISSED: { key: APPEAL_CASE_DECISION_OUTCOME.DISMISSED, name: 'Dismissed' },
 	INVALID: { key: APPEAL_CASE_DECISION_OUTCOME.INVALID, name: 'Invalid' },
+	NOTICE_QUASHED: { key: APPEAL_CASE_DECISION_OUTCOME.NOTICE_QUASHED, name: 'Notice quashed' },
 	NOTICE_UPHELD: { key: APPEAL_CASE_DECISION_OUTCOME.NOTICE_UPHELD, name: 'Notice upheld' },
 	NOTICE_VARIED_AND_UPHELD: {
 		key: APPEAL_CASE_DECISION_OUTCOME.NOTICE_VARIED_AND_UPHELD,

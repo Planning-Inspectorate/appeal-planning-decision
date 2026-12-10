@@ -17,5 +17,18 @@ describe('format-case-type:', () => {
 		it.each([CASE_TYPES_ARRAY])('looks up case type: %s', async (caseType) => {
 			expect(caseTypeNameWithDefault(caseType.processCode)).toEqual(caseType.type);
 		});
+
+		it.each([
+			[CASE_TYPES.G.processCode, CASE_TYPES.G.type],
+			[CASE_TYPES.L.processCode, CASE_TYPES.L.type],
+			[CASE_TYPES.Q.processCode, CASE_TYPES.Q.type],
+			[CASE_TYPES.TPO.processCode, CASE_TYPES.TPO.type],
+			[CASE_TYPES.TRN.processCode, CASE_TYPES.TRN.type],
+			[CASE_TYPES.HH.processCode, CASE_TYPES.HH.type],
+			[CASE_TYPES.HR.processCode, CASE_TYPES.HR.type],
+			[CASE_TYPES.ENV.processCode, CASE_TYPES.ENV.type]
+		])('maps Group C processCode %s to display name %s', (code, expectedName) => {
+			expect(caseTypeNameWithDefault(code)).toEqual(expectedName);
+		});
 	});
 });

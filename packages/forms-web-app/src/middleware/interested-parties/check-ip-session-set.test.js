@@ -59,4 +59,21 @@ describe('interested party session check middleware ', () => {
 
 		expect(res.redirect).toHaveBeenCalledWith(`/${ENTER_APPEAL_REFERENCE}`);
 	});
+
+	it('should redirect if canComment is false', () => {
+		const blockedReq = {
+			session: {
+				interestedParty: {
+					caseReference: '6001474',
+					submitted: false,
+					canComment: false
+				}
+			}
+		};
+
+		checkInterestedPartySessionActive(blockedReq, res, next);
+
+		expect(res.redirect).toHaveBeenCalledWith(`/${ENTER_APPEAL_REFERENCE}`);
+		expect(next).not.toHaveBeenCalled();
+	});
 });

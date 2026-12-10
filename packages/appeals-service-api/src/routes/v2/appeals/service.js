@@ -10,6 +10,7 @@ const {
 } = require('@pins/common/src/access/representation-ownership');
 const { getServiceUsersForMultipleCases } = require('../service-users/service');
 const { APPEAL_USER_ROLES } = require('@pins/common/src/constants');
+const { GROUP_C_PROCESS_CODES } = require('@pins/common/src/database/data-static');
 
 const repo = new UserAppealsRepository();
 const cosmosAppeals = new AppealsRepository();
@@ -86,9 +87,9 @@ async function getAppellantDrafts(user) {
  * @returns
  */
 async function getCases(user) {
-	const cases = user.Appeals.map((appealToUser) => appealToUser.Appeal?.AppealCase).filter(
-		filterNotNull
-	);
+	const cases = user.Appeals.map((appealToUser) => appealToUser.Appeal?.AppealCase)
+		.filter(filterNotNull)
+		.filter((appealCase) => !GROUP_C_PROCESS_CODES.includes(appealCase.appealTypeCode));
 	// check for linked cases
 	const enhancedCases = await appendLinkedCasesForMultipleAppeals(cases);
 

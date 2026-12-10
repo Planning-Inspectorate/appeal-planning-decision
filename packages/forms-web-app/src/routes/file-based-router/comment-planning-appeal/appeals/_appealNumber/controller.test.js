@@ -30,6 +30,13 @@ jest.mock('@pins/common/src/lib/linked-appeals');
 describe('selectedAppeal Controller Tests', () => {
 	let req, res;
 
+	const defaultLpa = { name: 'Local Planning Authority' };
+	const defaultStatus = 'In Progress';
+	const defaultHeadlineText = 'Headline Text';
+	const defaultDeadlineText = 'Deadline Text';
+	const defaultDecidedData = 'Decided Data';
+	const defaultHeadlineData = 'Headline Data';
+
 	beforeEach(() => {
 		req = {
 			params: { appealNumber: '12345' },
@@ -47,6 +54,17 @@ describe('selectedAppeal Controller Tests', () => {
 		res = {
 			render: jest.fn()
 		};
+
+		getDepartmentFromCode.mockResolvedValue(defaultLpa);
+		isChildLinkedAppeal.mockReturnValue(false);
+		isEnforcementChildLinkedAppeal.mockReturnValue(false);
+		getAppealStatus.mockReturnValue(defaultStatus);
+		formatCommentHeadlineText.mockReturnValue(defaultHeadlineText);
+		formatCommentDeadlineText.mockReturnValue(defaultDeadlineText);
+		formatCommentDecidedData.mockReturnValue(defaultDecidedData);
+		formatCommentInquiryText.mockReturnValue([]);
+		formatCommentHearingText.mockReturnValue([]);
+		formatHeadlineData.mockReturnValue(defaultHeadlineData);
 	});
 
 	afterEach(() => {
@@ -54,33 +72,16 @@ describe('selectedAppeal Controller Tests', () => {
 	});
 
 	it('should render the appeal page with formatted data - not child linked appeal', async () => {
-		const lpa = { name: 'Local Planning Authority' };
-		const status = 'In Progress';
-		const headlineText = 'Headline Text';
-		const deadlineText = 'Deadline Text';
-		const decidedData = 'Decided Data';
-		const inquiries = [];
-		const hearings = [];
-
-		getDepartmentFromCode.mockResolvedValue(lpa);
-		isChildLinkedAppeal.mockReturnValue(false);
-		isEnforcementChildLinkedAppeal.mockReturnValue(false);
-		getAppealStatus.mockReturnValue(status);
-		formatCommentHeadlineText.mockReturnValue(headlineText);
-		formatCommentDeadlineText.mockReturnValue(deadlineText);
-		formatCommentDecidedData.mockReturnValue(decidedData);
-		formatCommentInquiryText.mockReturnValue(inquiries);
-		formatCommentHearingText.mockReturnValue(hearings);
-		formatHeadlineData.mockReturnValue('Headline Data');
-
 		await selectedAppeal(req, res);
 
-		expect(createInterestedPartySession).toHaveBeenCalledWith(req, '12345', 'AB12 3CD');
+		expect(createInterestedPartySession).toHaveBeenCalledWith(req, '12345', 'AB12 3CD', {
+			canComment: false
+		});
 		expect(getDepartmentFromCode).toHaveBeenCalledWith('LPA123');
 		expect(req.appealsApiClient.getDocumentsByCaseRef).not.toHaveBeenCalled();
 		expect(getAppealStatus).toHaveBeenCalledWith(req.appealCase);
-		expect(formatCommentHeadlineText).toHaveBeenCalledWith('12345', status);
-		expect(formatCommentDeadlineText).toHaveBeenCalledWith(req.appealCase, status);
+		expect(formatCommentHeadlineText).toHaveBeenCalledWith('12345', defaultStatus);
+		expect(formatCommentDeadlineText).toHaveBeenCalledWith(req.appealCase, defaultStatus);
 		expect(formatCommentDecidedData).toHaveBeenCalledWith(req.appealCase, []);
 		expect(formatCommentInquiryText).toHaveBeenCalledWith(req.appealCase.Events);
 		expect(formatCommentHearingText).toHaveBeenCalledWith(
@@ -89,31 +90,24 @@ describe('selectedAppeal Controller Tests', () => {
 		);
 		expect(formatHeadlineData).toHaveBeenCalledWith({
 			caseData: req.appealCase,
-			lpaName: lpa.name
+			lpaName: defaultLpa.name
 		});
 		expect(res.render).toHaveBeenCalledWith('comment-planning-appeal/appeals/_appealNumber/index', {
 			appeal: {
 				...req.appealCase,
-				status,
-				headlineText,
-				deadlineText,
-				decidedData,
-				inquiries,
-				hearings
+				status: defaultStatus,
+				isGroupC: false,
+				headlineText: defaultHeadlineText,
+				deadlineText: defaultDeadlineText,
+				decidedData: defaultDecidedData,
+				inquiries: [],
+				hearings: []
 			},
-			headlineData: 'Headline Data'
+			headlineData: defaultHeadlineData
 		});
 	});
 
 	it('should render the appeal page with formatted data - child linked enforcement appeal', async () => {
-		const lpa = { name: 'Local Planning Authority' };
-		const status = 'In Progress';
-		const headlineText = 'Headline Text';
-		const deadlineText = 'Deadline Text';
-		const decidedData = 'Decided Data';
-		const inquiries = [];
-		const hearings = [];
-
 		req.appealCase.linkedCases = [
 			{
 				leadCaseReference: 'testLeadRef',
@@ -160,60 +154,47 @@ describe('selectedAppeal Controller Tests', () => {
 			}
 		];
 
-		getDepartmentFromCode.mockResolvedValue(lpa);
 		isChildLinkedAppeal.mockReturnValue(true);
 		isEnforcementChildLinkedAppeal.mockReturnValue(true);
-
 		req.appealsApiClient.getDocumentsByCaseRef.mockResolvedValue(decisionDocuments);
-		getAppealStatus.mockReturnValue(status);
-		formatCommentHeadlineText.mockReturnValue(headlineText);
-		formatCommentDeadlineText.mockReturnValue(deadlineText);
-		formatCommentDecidedData.mockReturnValue(decidedData);
-		formatHeadlineData.mockReturnValue('Headline Data');
 
 		await selectedAppeal(req, res);
 
-		expect(createInterestedPartySession).toHaveBeenCalledWith(req, '12345', 'AB12 3CD');
+		expect(createInterestedPartySession).toHaveBeenCalledWith(req, '12345', 'AB12 3CD', {
+			canComment: false
+		});
 		expect(getDepartmentFromCode).toHaveBeenCalledWith('LPA123');
 		expect(getAppealStatus).toHaveBeenCalledWith(req.appealCase);
 		expect(req.appealsApiClient.getDocumentsByCaseRef).toHaveBeenCalledWith(
 			'testLeadRef',
 			decisionDocumentTypes
 		);
-		expect(formatCommentHeadlineText).toHaveBeenCalledWith('12345', status);
-		expect(formatCommentDeadlineText).toHaveBeenCalledWith(req.appealCase, status);
+		expect(formatCommentHeadlineText).toHaveBeenCalledWith('12345', defaultStatus);
+		expect(formatCommentDeadlineText).toHaveBeenCalledWith(req.appealCase, defaultStatus);
 		expect(formatCommentDecidedData).toHaveBeenCalledWith(req.appealCase, decisionDocuments);
 		expect(formatCommentInquiryText).not.toHaveBeenCalled();
 		expect(formatCommentHearingText).not.toHaveBeenCalled();
 		expect(formatHeadlineData).toHaveBeenCalledWith({
 			caseData: req.appealCase,
-			lpaName: lpa.name
+			lpaName: defaultLpa.name
 		});
 		expect(res.render).toHaveBeenCalledWith('comment-planning-appeal/appeals/_appealNumber/index', {
 			appeal: {
 				...req.appealCase,
-				status,
-				headlineText,
-				deadlineText,
-				decidedData,
-				inquiries,
-				hearings
+				status: defaultStatus,
+				isGroupC: false,
+				headlineText: defaultHeadlineText,
+				deadlineText: defaultDeadlineText,
+				decidedData: defaultDecidedData,
+				inquiries: [],
+				hearings: []
 			},
-			headlineData: 'Headline Data'
+			headlineData: defaultHeadlineData
 		});
 	});
 
 	it('should render successfully when LPA is undefined', async () => {
 		getDepartmentFromCode.mockResolvedValue(undefined);
-		isChildLinkedAppeal.mockReturnValue(false);
-		isEnforcementChildLinkedAppeal.mockReturnValue(false);
-		getAppealStatus.mockReturnValue('In Progress');
-		formatCommentHeadlineText.mockReturnValue('Headline Text');
-		formatCommentDeadlineText.mockReturnValue('Deadline Text');
-		formatCommentDecidedData.mockReturnValue('Decided Data');
-		formatCommentInquiryText.mockReturnValue([]);
-		formatCommentHearingText.mockReturnValue([]);
-		formatHeadlineData.mockReturnValue('Headline Data');
 
 		await selectedAppeal(req, res);
 
@@ -224,6 +205,26 @@ describe('selectedAppeal Controller Tests', () => {
 		expect(res.render).toHaveBeenCalledWith(
 			'comment-planning-appeal/appeals/_appealNumber/index',
 			expect.any(Object)
+		);
+	});
+
+	it('should mark Group C appeal with isGroupC true and canComment false', async () => {
+		req.appealCase.appealTypeCode = 'TPO';
+		getAppealStatus.mockReturnValue('closed');
+
+		await selectedAppeal(req, res);
+
+		expect(createInterestedPartySession).toHaveBeenCalledWith(req, '12345', 'AB12 3CD', {
+			canComment: false
+		});
+		expect(res.render).toHaveBeenCalledWith(
+			'comment-planning-appeal/appeals/_appealNumber/index',
+			expect.objectContaining({
+				appeal: expect.objectContaining({
+					isGroupC: true,
+					status: 'closed'
+				})
+			})
 		);
 	});
 });
