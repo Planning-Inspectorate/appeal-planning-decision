@@ -22,32 +22,26 @@
       <div class="govuk-form-group">
 		<dl class="govuk-summary-list">
 			{% for row in summaryListData.sections[0].list.rows %}
-				{% set rawHtml = row.value.html | default('') %}
-				{% set plainText = rawHtml | trim %}
-				{% set needsTruncation = plainText | length > 300 %}
-				{% set truncatedText = plainText | truncate(300, true, '...') %}
 				<div class="govuk-summary-list__row">
 					<dt class="govuk-summary-list__key">
 						{{ row.key.text or row.key }}
 					</dt>
 					<dd class="govuk-summary-list__value">
-					{% if row.value.html %}
-						{% if needsTruncation %}
-							<span id="truncated-text-{{ loop.index }}" class="truncated-text">
-								<span class="data-truncated-text">
-									{{ truncatedText | safe }}
-								</span>
-								<span class="data-full-text">
-									{{ rawHtml | safe }}
-								</span>
-								<span class="data-visible-text">
-									{{ rawHtml | safe }}
-								</span>
+					{% if row.value.truncated %}
+						<span id="truncated-text-{{ loop.index }}" class="truncated-text">
+							<span class="data-truncated-text">
+								{{ row.value.truncatedHtml | safe }}
 							</span>
-							<a href="#" id="toggle-button-{{ loop.index }}" class="toggle-button expand-collapse-button">Read more</a>
-						{% else %}
-							{{ rawHtml | safe }}
-						{% endif %}
+							<span class="data-full-text">
+								{{ row.value.html | safe }}
+							</span>
+							<span class="data-visible-text">
+								{{ row.value.html | safe }}
+							</span>
+						</span>
+						<a href="#" id="toggle-button-{{ loop.index }}" class="toggle-button expand-collapse-button">Read more</a>
+					{% elif row.value.html %}
+						{{ row.value.html | safe }}
 					{% elif row.value.text %}
 						{{ row.value.text }}
 					{% else %}
