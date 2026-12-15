@@ -134,10 +134,11 @@ module.exports = (statusOfOriginalApplication, planning, expeditedAppeal, contex
 		context.hasPriorApprovalForExistingHome === true && statusOfOriginalApplication === prepareAppealSelector._selectors.statusOfOriginalApplicationRefused ?
 			initialiseHouseHolderPlanning(planning, grantedOrRefusedId, prepareAppealSelector._selectors.priorApprovalText, expeditedAppeal, context, prepareAppealData, lpaManageAppealsData, questionnaireTestCases, statementTestCases) :
 			initialiseFullPlanning(planning, grantedOrRefusedId, prepareAppealSelector._selectors.priorApprovalText, expeditedAppeal, context, prepareAppealData, lpaManageAppealsData, questionnaireTestCases, statementTestCases);
-	} else if (planning === prepareAppealSelector?._selectors?.answerFullAppeal || planning === prepareAppealSelector?._selectors?.answerOutlinePlanning) {
+	} else if (planning === prepareAppealSelector?._selectors?.answerFullAppeal || planning === prepareAppealSelector?._selectors?.answerOutlinePlanning || planning === prepareAppealSelector?._selectors?.answerReservedMatters) {
 		const applicationTypes = {
 			[prepareAppealSelector._selectors.answerFullAppeal]: prepareAppealSelector._selectors.fullAppealText,
-			[prepareAppealSelector._selectors.answerOutlinePlanning]: prepareAppealSelector._selectors.outlinePlanningText
+			[prepareAppealSelector._selectors.answerOutlinePlanning]: prepareAppealSelector._selectors.outlinePlanningText,
+			[prepareAppealSelector._selectors.answerReservedMatters]: prepareAppealSelector._selectors.reservedMattersText
 		};
 		const applicationType = applicationTypes[planning];
 		initialiseFullPlanning(planning, grantedOrRefusedId, applicationType, expeditedAppeal, context, prepareAppealData, lpaManageAppealsData, questionnaireTestCases, statementTestCases);
