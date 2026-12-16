@@ -1,12 +1,12 @@
 // @ts-nocheck
 /// <reference types="cypress"/>
-import { reservedMattersTestCases } from '../../../helpers/appellantAAPD/reservedMatters/reservedMattersOutcomes';
+import { reservedMattersNoDecisionTestCases } from '../../../helpers/appellantAAPD/reservedMatters/reservedMattersNoDecisionData';
 import { fullAppealQuestionnaireTestCases as questionnaireTestCases } from '../../../helpers/lpaManageAppeals/fullAppealQuestionnaireData';
 import { statementTestCases } from '../../../helpers/lpaManageAppeals/statementData';
 import { users } from '../../../fixtures/users.js';
 const { submitAppealFlow } = require('../../../support/flows/sections/appellantAAPD/appeal');
 
-describe('Submit a reserved matters appeal', { tags: '@reserved-matters' }, () => {
+describe('Submit a no-decision reserved matters appeal', { tags: ['@reserved-matters', '@reserved-matters-nodecision'] }, () => {
     let prepareAppealData;
     let lpaManageAppealsData;
 
@@ -23,15 +23,22 @@ describe('Submit a reserved matters appeal', { tags: '@reserved-matters' }, () =
         });
     });
 
-    reservedMattersTestCases.forEach((context) => {
-        const { statusOfOriginalApplication, typeOfDecisionRequested, statusOfPlanningObligation, typeOfPlanningApplication, tag } = context;
+    reservedMattersNoDecisionTestCases.forEach((context) => {
+        const {
+            statusOfOriginalApplication,
+            typeOfDecisionRequested,
+            statusOfPlanningObligation,
+            typeOfPlanningApplication,
+            expeditedAppeal
+        } = context;
 
-        it(`submits a reserved matters appeal when the outcome is ${statusOfOriginalApplication}`, { tags: ['smoke', tag] }, () => {
+        it(`submits a reserved matters appeal when the outcome is ${statusOfOriginalApplication} and expedited is ${expeditedAppeal}`, { tags: context.tags || [] }, () => {
             submitAppealFlow({
                 statusOfOriginalApplication,
                 typeOfDecisionRequested,
                 statusOfPlanningObligation,
                 planning: typeOfPlanningApplication,
+                expeditedAppeal,
                 context,
                 prepareAppealData,
                 lpaManageAppealsData,

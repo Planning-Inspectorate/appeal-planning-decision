@@ -3,6 +3,7 @@ export const reservedMattersData = {
     typeOfDecisionRequested: 'written',
     statusOfPlanningObligation: 'in draft',
     endToEndIntegration: true,
+    expeditedAppeal: false,
     applicationForm: {
         isAppellant: true,
         areaUnits: 'hectare',
@@ -41,7 +42,8 @@ export const reservedMattersData = {
         uploadFinalisingDocReady: 'additional-final-comments-2.pdf',
         uploadDevelopmentDescription: 'additional-final-comments-1.pdf',
         uploadDecisionLetter: 'decision-letter.pdf',
-        uploadPlanningApplConfirmLetter: 'letter-confirming-planning-application.pdf'
+        uploadPlanningApplConfirmLetter: 'letter-confirming-planning-application.pdf',
+        uploadEnvironmentalStmt: 'environmental-statement.pdf'
     },
     otherAppeals: [{ appealReferenceNumber: '1234567' }, { appealReferenceNumber: '7654321' }],
     finalComments: { check: false, uploadAdditionalDocuments: false }
