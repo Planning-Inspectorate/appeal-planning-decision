@@ -3,6 +3,7 @@ const {
 	sortByCaseDecisionDate,
 	sortByCaseReference
 } = require('@pins/common/src/lib/appeal-sorting');
+const { GROUP_C_PROCESS_CODES } = require('@pins/common/src/database/data-static');
 
 /**
  * @typedef {import('appeals-service-api').Api.AppealCaseDetailed} AppealCaseDetailed
@@ -14,10 +15,12 @@ const {
  */
 const getOpenAppeals = (appeals) => {
 	const currentDate = new Date();
-	// only include appeals with interestedPartyRepsDueDate set.
+	// only include appeals with interestedPartyRepsDueDate set and not Group C.
 	return appeals.filter(
 		(appeal) =>
-			appeal.interestedPartyRepsDueDate && new Date(appeal.interestedPartyRepsDueDate) > currentDate
+			!GROUP_C_PROCESS_CODES.includes(appeal.appealTypeCode) &&
+			appeal.interestedPartyRepsDueDate &&
+			new Date(appeal.interestedPartyRepsDueDate) > currentDate
 	);
 };
 
@@ -27,9 +30,10 @@ const getOpenAppeals = (appeals) => {
  */
 const getClosedAppeals = (appeals) => {
 	const currentDate = new Date();
-	// include appeals with interestedPartyRepsDueDate not set.
+	// include Group C appeals and appeals with interestedPartyRepsDueDate not set or in the past.
 	return appeals.filter(
 		(appeal) =>
+			GROUP_C_PROCESS_CODES.includes(appeal.appealTypeCode) ||
 			!appeal.interestedPartyRepsDueDate ||
 			new Date(appeal.interestedPartyRepsDueDate) < currentDate
 	);

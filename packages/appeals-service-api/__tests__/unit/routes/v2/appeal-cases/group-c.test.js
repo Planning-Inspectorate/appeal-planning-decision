@@ -1,9 +1,18 @@
 const { putCase } = require('../../../../../src/routes/v2/appeal-cases/service');
 const { AppealCaseRepository } = require('../../../../../src/routes/v2/appeal-cases/repo');
+const { getAppealsForUser } = require('../../../../../src/routes/v2/appeals/service');
+const { UserAppealsRepository } = require('../../../../../src/routes/v2/appeals/repo');
+const {
+	createInterestedPartySubmission
+} = require('../../../../../src/routes/v2/interested-party-submissions/service');
+const {
+	InterestedPartySubmissionRepository
+} = require('../../../../../src/routes/v2/interested-party-submissions/repo');
 const {
 	exampleGroupCDataModel
 } = require('../../../../developer/fixtures/appeals-group-c-data-model');
 const { GROUP_C_PROCESS_CODES } = require('@pins/common/src/database/data-static');
+const { APPEAL_USER_ROLES } = require('@pins/common/src/constants');
 const ApiError = require('#errors/apiError');
 
 jest.mock('#db-client', () => ({
@@ -190,6 +199,100 @@ describe('Group C Generic Appeals Ingestion', () => {
 					})
 				})
 			);
+		});
+	});
+
+	describe('All-stage ingestion, dashboard exclusions, and IP comment blocking', () => {
+		it('should omit ProcedureType when caseProcedure is null', async () => {
+			const payload = {
+				...exampleGroupCDataModel,
+				caseProcedure: null,
+				caseStatus: 'validation',
+				caseDecisionOutcome: null,
+				caseDecisionOutcomeDate: null,
+				caseCompletedDate: null
+			};
+
+			await putCase(payload.caseReference, payload);
+
+			expect(putByCaseReferenceSpy).toHaveBeenCalledWith(
+				expect.objectContaining({
+					mappedData: expect.objectContaining({
+						ProcedureType: undefined,
+						CaseStatus: { connect: { key: 'validation' } }
+					})
+				})
+			);
+		});
+
+		it.each([APPEAL_USER_ROLES.APPELLANT, APPEAL_USER_ROLES.AGENT, APPEAL_USER_ROLES.RULE_6_PARTY])(
+			'should exclude Group C appeals from %s dashboard',
+			async (role) => {
+				const listSpy = jest
+					.spyOn(UserAppealsRepository.prototype, 'listAppealsForUser')
+					.mockResolvedValue({
+						id: 'user-1',
+						email: 'test@example.com',
+						Appeals: [
+							{
+								Appeal: {
+									AppealCase: {
+										caseReference: '6001474',
+										appealTypeCode: 'TPO'
+									}
+								}
+							},
+							{
+								Appeal: {
+									AppealCase: {
+										caseReference: '6001475',
+										appealTypeCode: 'S78'
+									}
+								}
+							}
+						]
+					});
+				const linkedSpy = jest
+					.spyOn(AppealCaseRepository.prototype, 'getLinkedCases')
+					.mockResolvedValue([]);
+
+				const result = await getAppealsForUser('user-1', role);
+
+				expect(result).toHaveLength(1);
+				expect(result[0].caseReference).toBe('6001475');
+
+				listSpy.mockRestore();
+				linkedSpy.mockRestore();
+			}
+		);
+
+		it('should reject interested party comment submission for Group C appeal with 403', async () => {
+			const typeSpy = jest
+				.spyOn(InterestedPartySubmissionRepository.prototype, 'getAppealCaseTypeByCaseReference')
+				.mockResolvedValue({ appealTypeCode: 'TPO' });
+			const createSpy = jest.spyOn(
+				InterestedPartySubmissionRepository.prototype,
+				'createInterestedPartySubmission'
+			);
+
+			let thrownError;
+			try {
+				await createInterestedPartySubmission({
+					caseReference: '6001474',
+					firstName: 'Test',
+					lastName: 'User',
+					comments: 'Blocked comment'
+				});
+			} catch (err) {
+				thrownError = err;
+			}
+
+			expect(thrownError).toBeInstanceOf(ApiError);
+			expect(thrownError.code).toBe(403);
+			expect(createSpy).not.toHaveBeenCalled();
+
+			typeSpy.mockRestore();
+			createSpy.mockRestore();
 		});
 	});
 });

@@ -1,83 +1,65 @@
-{%- macro statusTagColor(status, procedure, classes = '') -%}
+{#
+	List of available GOV.UK tag colour classes:
+	https://design-system.service.gov.uk/components/tag/#additional-colours
+#}
+{%- macro statusTagColor(status, procedure, isGroupC = false, classes = '') -%}
+	{%- set normalisedStatus = status | string | lower -%}
 	{%- set statusTagColor = 'grey' -%}
 	{%- set statusText = status -%}
-	{#
-		list of available color classes can be found
-		at https://design-system.service.gov.uk/components/tag/#additional-colours
-		or https://github.dev/alphagov/govuk-frontend/src/govuk/components/tag/_index.scss
-	#}
-{%- switch (status | string | lower) -%}
-		{# appeal statuses #}
-		{%- case 'lpa_questionnaire' -%}
-    	{%- switch (procedure) -%}
-				{%- case 'writtenPart1' -%}
-					{%- set statusText = 'Closed' -%}
-				{%- default -%}
-					{%- set statusTagColor = 'green' -%}
-					{%- set statusText = 'Open for comments' -%}
-			{%- endswitch -%}
-		{%- case 'statements' -%}
-    	{%- switch (procedure) -%}
-				{%- case 'writtenPart1' -%}
-					{%- set statusText = 'Closed' -%}
-				{%- default -%}
-					{%- set statusTagColor = 'green' -%}
-					{%- set statusText = 'Open for comments' -%}
-			{%- endswitch -%}
-    {%- case 'final_comments' -%}
-      {%- set statusTagColor = 'yellow' -%}
-			{%- switch (procedure) -%}
-				{%- case 'inquiry' -%}
-					{%- set statusText = 'Awaiting inquiry' -%}
-				{%- case 'hearing' -%}
-					{%- set statusText = 'Awaiting hearing' -%}
-				{%- default -%}
-					{%- set statusText = 'Awaiting site visit' -%}
-			{%- endswitch -%}
-    {%- case 'evidence' -%}
-      {%- set statusTagColor = 'yellow' -%}
-     	{%- set statusText = 'Awaiting inquiry' -%}
-    {%- case 'awaiting_event' -%}
-    	{%- set statusTagColor = 'yellow' -%}
-    	{%- switch (procedure) -%}
-				{%- case 'inquiry' -%}
-					{%- set statusText = 'Awaiting inquiry' -%}
-				{%- case 'hearing' -%}
-					{%- set statusText = 'Awaiting hearing' -%}
-				{%- default -%}
-					{%- set statusText = 'Awaiting site visit' -%}
-			{%- endswitch -%}
-    {%- case 'event' -%}
-    	{%- set statusTagColor = 'yellow' -%}
-      {%- switch (procedure) -%}
-				{%- case 'inquiry' -%}
-					{%- set statusText = 'Awaiting inquiry' -%}
-				{%- case 'hearing' -%}
-					{%- set statusText = 'Awaiting hearing' -%}
-				{%- default -%}
-					{%- set statusText = 'Awaiting site visit' -%}
-     	{%- endswitch -%}
-    {%- case 'issue_determination' -%}
-      {%- set statusTagColor = 'yellow' -%}
-      {%- set statusText = 'Awaiting decision'-%}
-    {%- case 'complete' -%}
-      {%- set statusTagColor = 'blue' -%}
-      {%- set statusText = 'Decision issued' -%}
-    {%- case 'valid' -%}
-      {%- set statusTagColor = 'grey' -%}
-      {%- set statusText = 'Valid' -%}
-    {%- case 'invalid' -%}
-      {%- set statusTagColor = 'grey' -%}
-      {%- set statusText = 'Invalid' -%}
-    {%- case 'withdrawn' -%}
-      {%- set statusTagColor = 'grey' -%}
-      {%- set statusText = 'Withdrawn' -%}
-    {%- case 'awaiting_transfer' -%}
-      {%- set statusTagColor = 'green' -%}
-     	{%- set statusText = 'Awaiting transfer' -%}
-    {%- case 'transferred' -%}
-      {%- set statusTagColor = 'blue' -%}
-     	{%- set statusText = 'Transferred' -%}
-	{%- endswitch -%}
+
+	{# Terminal statuses (shared across all appeal types) #}
+	{%- if normalisedStatus == 'complete' -%}
+		{%- set statusTagColor = 'blue' -%}
+		{%- set statusText = 'Decision issued' -%}
+
+	{%- elif normalisedStatus in ['withdrawn', 'notice_withdrawn'] -%}
+		{%- set statusText = 'Withdrawn' -%}
+
+	{%- elif normalisedStatus == 'invalid' -%}
+		{%- set statusText = 'Invalid' -%}
+
+	{%- elif normalisedStatus == 'transferred' -%}
+		{%- set statusTagColor = 'blue' -%}
+		{%- set statusText = 'Transferred' -%}
+
+	{# Generic (Group C) active stages #}
+	{%- elif isGroupC -%}
+		{%- set statusText = 'Closed for comments' -%}
+
+	{# Standard appeal active stages #}
+	{%- elif normalisedStatus in ['lpa_questionnaire', 'statements'] -%}
+		{%- if procedure == 'writtenPart1' -%}
+			{%- set statusText = 'Closed' -%}
+		{%- else -%}
+			{%- set statusTagColor = 'green' -%}
+			{%- set statusText = 'Open for comments' -%}
+		{%- endif -%}
+
+	{%- elif normalisedStatus in ['final_comments', 'awaiting_event', 'event'] -%}
+		{%- set statusTagColor = 'yellow' -%}
+		{%- if procedure == 'inquiry' -%}
+			{%- set statusText = 'Awaiting inquiry' -%}
+		{%- elif procedure == 'hearing' -%}
+			{%- set statusText = 'Awaiting hearing' -%}
+		{%- else -%}
+			{%- set statusText = 'Awaiting site visit' -%}
+		{%- endif -%}
+
+	{%- elif normalisedStatus == 'evidence' -%}
+		{%- set statusTagColor = 'yellow' -%}
+		{%- set statusText = 'Awaiting inquiry' -%}
+
+	{%- elif normalisedStatus == 'issue_determination' -%}
+		{%- set statusTagColor = 'yellow' -%}
+		{%- set statusText = 'Awaiting decision' -%}
+
+	{%- elif normalisedStatus == 'valid' -%}
+		{%- set statusText = 'Valid' -%}
+
+	{%- elif normalisedStatus == 'awaiting_transfer' -%}
+		{%- set statusTagColor = 'green' -%}
+		{%- set statusText = 'Awaiting transfer' -%}
+	{%- endif -%}
+
 	<strong class="govuk-tag govuk-tag--{{ statusTagColor }}">{{ statusText }}</strong>
 {%- endmacro -%}

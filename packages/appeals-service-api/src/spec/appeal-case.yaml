@@ -75,7 +75,26 @@ components:
           example: 'Q9999'
         appealTypeCode:
           type: string
-          enum: ['HAS', 'S78', 'S20', 'ADVERTS', 'CAS_ADVERTS', 'CAS_PLANNING', 'LDC', 'ENFORCEMENT', 'ENFORCEMENT_LISTED']
+          enum:
+            [
+              'HAS',
+              'S78',
+              'S20',
+              'ADVERTS',
+              'CAS_ADVERTS',
+              'CAS_PLANNING',
+              'LDC',
+              'ENFORCEMENT',
+              'ENFORCEMENT_LISTED',
+              'G',
+              'L',
+              'Q',
+              'TPO',
+              'TRN',
+              'HH',
+              'HR',
+              'ENV'
+            ]
         caseStatus:
           type: string
           enum:
@@ -94,12 +113,17 @@ components:
               'closed',
               'withdrawn',
               'awaiting_transfer',
-              'transferred'
+              'transferred',
+              'event',
+              'awaiting_event',
+              'notice_withdrawn',
+              'closed_opened_in_error'
             ]
           description: The processing status for the appeal
         caseProcedure:
           type: string
-          enum: ['written', 'hearing', 'inquiry','writtenPart1']
+          nullable: true
+          enum: ['written', 'hearing', 'inquiry', 'writtenPart1', 'writtenPart2']
           description: The type of procedure for the appeal
 
         applicationReference:

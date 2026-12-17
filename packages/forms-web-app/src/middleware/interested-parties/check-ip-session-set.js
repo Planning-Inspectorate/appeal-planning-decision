@@ -16,7 +16,8 @@ const {
 const checkInterestedPartySessionActive = (req, res, next) => {
 	if (
 		checkInterestedPartySessionCaseReferenceSet(req) &&
-		!checkIfInterestedPartySessionSubmitted(req)
+		!checkIfInterestedPartySessionSubmitted(req) &&
+		req.session?.interestedParty?.canComment !== false
 	) {
 		return next();
 	}
