@@ -1,6 +1,8 @@
 // common controllers for dynamic forms
 const fs = require('fs');
 const path = require('path');
+const escape = require('escape-html');
+const { nl2br } = require('@pins/common/src/utils');
 const { SECTION_STATUS } = require('@pins/dynamic-forms/src/section');
 const logger = require('../lib/logger');
 const ListAddMoreQuestion = require('@pins/dynamic-forms/src/dynamic-components/list-add-more/question');
@@ -55,7 +57,7 @@ const {
 /**
  * @typedef {Object} RowView
  * @property {{ text: string }} key
- * @property {{ text: string } | { html: string }} value
+ * @property {{ text: string } | { html: string, truncated?: boolean, truncatedHtml?: string }} value
  * @property {{ items: ActionView[] }} [actions]
  */
 
@@ -100,6 +102,28 @@ function buildSectionRowViewModel(key, value, action) {
 		actions: {
 			items: [action]
 		}
+	};
+}
+
+const FINAL_COMMENT_TEXT_FIELDS = ['appellantFinalCommentDetails', 'lpaFinalCommentDetails'];
+const FINAL_COMMENT_TRUNCATE_LENGTH = 300;
+
+/**
+ * Builds a truncated version of a long text answer, so the template can show
+ * "Read more" / "Close". The plain answer is truncated before it's escaped and has <br>
+ * tags added, so the cut can never land inside a tag or an HTML entity.
+ * @param {unknown} answer
+ * @returns {{ truncated?: boolean, truncatedHtml?: string }}
+ */
+function getTruncatedText(answer) {
+	if (typeof answer !== 'string') return {};
+
+	const text = answer.trim();
+	if (text.length <= FINAL_COMMENT_TRUNCATE_LENGTH) return {};
+
+	return {
+		truncated: true,
+		truncatedHtml: nl2br(escape(text.substring(0, FINAL_COMMENT_TRUNCATE_LENGTH) + '...'))
 	};
 }
 
@@ -246,6 +270,9 @@ exports.list = async (req, res, pageCaption, viewData) => {
 			const rows = question.formatAnswerForSummary(section.segment, journey, answer);
 			rows.forEach((row) => {
 				let viewModelRow = buildSectionRowViewModel(row.key, row.value, row.action);
+				if (FINAL_COMMENT_TEXT_FIELDS.includes(question.fieldName)) {
+					viewModelRow.value = { html: row.value, ...getTruncatedText(answer) };
+				}
 				sectionView.list.rows.push(viewModelRow);
 			});
 		}
